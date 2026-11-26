@@ -1,0 +1,15 @@
+.venv/
+.vscode/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+models/
+data/
+datasets/
+*.py[cod]
+*.keras
+*.h5
