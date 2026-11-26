@@ -10,3 +10,4 @@ streamlit
 kaggle
 python-dotenv
 Pillow
+optree
