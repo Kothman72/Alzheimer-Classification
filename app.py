@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 from streamlit.errors import StreamlitSecretNotFoundError
 
 PROJECT_DIR = Path(__file__).resolve().parent
-MODEL_DIR = PROJECT_DIR / "models"
+MODEL_DIR = PROJECT_DIR / "model"
 MODEL_FILENAME = "best_model.keras"
 KAGGLE_KERNEL = "kothman72yahoocom/alzheimer-classification"
 CLASS_NAMES = (
@@ -62,6 +62,11 @@ st.markdown(
     </div>
     """,
     unsafe_allow_html=True,
+)
+
+st.markdown(
+    "**Workflow:** fetch the trained model in the sidebar → upload an MRI image "
+    "→ classify and review the model scores."
 )
 
 st.markdown(

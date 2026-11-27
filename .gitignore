@@ -7,9 +7,10 @@ __pycache__/
 .env.*
 !.env.example
 .streamlit/secrets.toml
-models/
 data/
 datasets/
+model/*.csv
+model/*.log
 *.py[cod]
 *.keras
 *.h5

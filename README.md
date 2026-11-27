@@ -21,20 +21,23 @@ to display the model's output for an uploaded MRI image.
 
 ## Project flow
 
-1. **Prepare the data:** The Kaggle notebook reads MRI images organized into four
-   folders/classes: `MildDemented`, `ModerateDemented`, `NonDemented`, and
-   `VeryMildDemented`.
-2. **Prepare the images:** Each image is resized to 128 × 128 pixels, represented
-   as RGB, and scaled from pixel values in the 0–255 range to 0–1.
-3. **Train the CNN:** The notebook trains a convolutional neural network and
-   monitors validation performance. Its best checkpoint is saved as
-   `best_model.keras` under `/kaggle/working/alzheimer_checkpoints`.
-4. **Get the model:** The Streamlit app can download the notebook's output from
-   Kaggle into the local `models/` folder. This happens only when **Fetch model
-   from Kaggle** is selected.
-5. **Run inference:** Upload a PNG or JPEG MRI image. The app applies the same
-   image preparation used during training, runs the model, and displays its
-   scores for the four classes.
+1. **Prepare the data:** Attach the Alzheimer MRI dataset to the Kaggle notebook.
+   The images are organized into `MildDemented`, `ModerateDemented`,
+   `NonDemented`, and `VeryMildDemented` class folders.
+2. **Prepare and train:** The notebook resizes images to 128 × 128 RGB, scales
+   pixel values to 0–1, trains the CNN, and monitors validation performance.
+   Its best checkpoint is saved as `model/best_model.keras` (under
+   `/kaggle/working/model/` on Kaggle).
+3. **Deploy the app:** Push the source code to GitHub and create a Streamlit
+   Community Cloud app using `app.py` as the entry point. Do not add the trained
+   model, dataset, `.env`, or API credentials to Git.
+4. **Provide Kaggle access:** Add `KAGGLE_API_TOKEN` to the app's Streamlit Cloud
+   Secrets. The token lets the app retrieve the output of the configured Kaggle
+   notebook; the app does not need the token embedded in source code.
+5. **Fetch and classify:** Select **Fetch model from Kaggle** in the app. It
+   downloads `best_model.keras` into `model/`. Upload a PNG or JPEG MRI image;
+   the app applies the same image preparation and displays the model's scores
+   for the four classes.
 
 The displayed scores are model outputs, not calibrated clinical probabilities.
 The predicted class is only the model's best-scoring label; it is not a diagnosis.
@@ -47,7 +50,7 @@ The predicted class is only the model's best-scoring label; it is not a diagnosi
 | `app.py` | Streamlit user interface and model inference |
 | `requirements.txt` | Python libraries needed by the notebook and app |
 | `.env` | Local Kaggle API token; keep this private and untracked |
-| `models/` | Downloaded model output; ignored by Git |
+| `model/` | Saved or downloaded model output; trained artifacts are ignored by Git |
 
 ## Run locally
 
@@ -69,7 +72,7 @@ Never paste the token into the notebook, source code, or a public repository.
 Then run the app:
 
 ```powershell
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 Select **Fetch model from Kaggle** in the sidebar. The Kaggle notebook must have
@@ -79,13 +82,22 @@ to access its output. Once the model is fetched, upload an image and select
 
 ## Deploy on Streamlit Community Cloud
 
-1. Push the project to GitHub. Do not commit `.env`, `.venv/`, `models/`, datasets,
-   or credentials.
-2. Create a Streamlit Community Cloud app from the repository and select `app.py`
-   as the entry point.
-3. Add the Kaggle token in the app's **Settings → Secrets**, using the format in
-   [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example).
-4. Open the deployed app and fetch the model from Kaggle.
+1. Push the project to GitHub. Do not commit `.env`, `.venv/`, trained artifacts
+   in `model/`, datasets, or credentials.
+2. In Streamlit Community Cloud, create an app from the repository, choose the
+   correct branch, and set `app.py` as the entry point.
+3. In the app's **Settings → Secrets**, add the following TOML, replacing the
+   placeholder with your Kaggle API token:
+
+   ```toml
+   KAGGLE_API_TOKEN = "paste-your-kaggle-api-token-here"
+   ```
+
+   The local app reads the same variable from `.env`. Never commit either
+   credential file or paste a real token into the README, source code, or chat.
+4. Confirm the Kaggle notebook has completed successfully and that the token's
+   Kaggle account can access its output. Open the deployed app and select
+   **Fetch model from Kaggle**.
 
 The model file is downloaded at runtime and is not included in this repository.
 The deployment environment must support the TensorFlow version installed from
